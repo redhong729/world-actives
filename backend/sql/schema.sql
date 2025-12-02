@@ -1,0 +1,130 @@
+CREATE DATABASE IF NOT EXISTS hellodive
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE hellodive;
+
+CREATE TABLE IF NOT EXISTS dive_sites (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  name_en VARCHAR(255) NULL,
+  continent_id VARCHAR(64) NULL,
+  continent_name VARCHAR(255) NULL,
+  country_id VARCHAR(64) NULL,
+  country_name VARCHAR(255) NULL,
+  latitude DECIMAL(10,7) NULL,
+  longitude DECIMAL(10,7) NULL,
+  labels JSON NULL,
+  points INT DEFAULT 0,
+  alias_names JSON NULL,
+  business_label VARCHAR(255) NULL,
+  cover_image_url VARCHAR(512) NULL,
+  thumbnail_image_urls JSON NULL,
+  description TEXT NULL,
+  detail TEXT NULL,
+  best_seasons JSON NULL,
+  rain_seasons JSON NULL,
+  jet_lag VARCHAR(255) NULL,
+  languages JSON NULL,
+  difficulty VARCHAR(255) NULL,
+  features TEXT NULL,
+  visibility_meters VARCHAR(255) NULL,
+  water_flow VARCHAR(255) NULL,
+  costs TEXT NULL,
+  traffic TEXT NULL,
+  raw_payload JSON NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS regions (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  name_en VARCHAR(255) NULL,
+  level VARCHAR(32) NOT NULL,
+  parent_id VARCHAR(64) NULL,
+  url VARCHAR(512) NULL,
+  metadata JSON NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_regions_parent_id (parent_id),
+  CONSTRAINT fk_regions_parent FOREIGN KEY (parent_id) REFERENCES regions(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS dive_points (
+  id VARCHAR(64) PRIMARY KEY,
+  dive_site_id VARCHAR(64) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  avatar_url VARCHAR(512) NULL,
+  type VARCHAR(255) NULL,
+  depth_meters VARCHAR(255) NULL,
+  method_inwater VARCHAR(255) NULL,
+  description TEXT NULL,
+  detail_url VARCHAR(512) NULL,
+  area VARCHAR(255) NULL,
+  section VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_dive_site_id (dive_site_id),
+  FOREIGN KEY (dive_site_id) REFERENCES dive_sites(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS dive_site_pictures (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  dive_site_id VARCHAR(64) NOT NULL,
+  image_url VARCHAR(512) NOT NULL,
+  thumb_url VARCHAR(512) NULL,
+  title VARCHAR(255) NULL,
+  description TEXT NULL,
+  display_order INT DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_dive_site_id (dive_site_id),
+  FOREIGN KEY (dive_site_id) REFERENCES dive_sites(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS labels (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  icon VARCHAR(512) NULL,
+  description TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS citys (
+  id VARCHAR(64) PRIMARY KEY,
+  continent_id VARCHAR(64) NOT NULL,
+  continent_name VARCHAR(255) NOT NULL,
+  country_id VARCHAR(64) NOT NULL,
+  country_name VARCHAR(255) NOT NULL,
+  city_cn VARCHAR(255) NOT NULL,
+  city_en VARCHAR(255) NULL,
+  city_name_extra VARCHAR(255) NULL,
+  url VARCHAR(512) NOT NULL,
+  img VARCHAR(512) NULL,
+  alias_names JSON NULL,
+  recommand_reason VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_continent_id (continent_id),
+  INDEX idx_country_id (country_id),
+  INDEX idx_city_cn (city_cn)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS fishes (
+  id VARCHAR(64) PRIMARY KEY COMMENT 'id',
+  type_id VARCHAR(64) NOT NULL COMMENT '品种id',
+  type_name VARCHAR(255) NOT NULL COMMENT '品种名称',
+  name_cn VARCHAR(255) NOT NULL COMMENT '中文名称',
+  name_en VARCHAR(255) NULL COMMENT '英文名称',
+  image_url VARCHAR(512) NULL COMMENT '封面图片链接',
+  detail_link VARCHAR(512) NULL COMMENT '详情链接',
+  dive_sites JSON NULL COMMENT '在哪些潜点出现',
+  alias_names JSON NULL COMMENT '中文别名',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
